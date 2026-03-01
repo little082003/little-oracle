@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantawich Oracle 🌊</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Thai:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #10b981;
+            /* Emerald */
+            --secondary: #3b82f6;
+            /* Blue */
+            --bg-dark: #0d1117;
+            --glass-bg: rgba(13, 17, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #e6edf3;
+            --text-muted: #8b949e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4,
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .thai-title {
+            font-family: 'Noto Sans Thai', sans-serif;
+            font-weight: 700;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.8;
+        }
+
+        /* Utility Classes */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-5px);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-emoji {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.5));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero h2 {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 400;
+        }
+
+        .quote {
+            font-size: 1.25rem;
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            color: #c9d1d9;
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            text-align: left;
+        }
+
+        /* CTA Buttons */
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-muted);
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 4rem 0;
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Section Headings */
+        section {
+            padding: 6rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-header h2::after,
+        .section-header h2::before {
+            content: '';
+            height: 2px;
+            width: 50px;
+            background: var(--glass-border);
+            display: block;
+        }
+
+        /* Philosophy Section */
+        .philosophy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .philosophy-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        /* Family Section */
+        .family-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .family-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .family-card:hover .family-name {
+            color: var(--primary);
+        }
+
+        .family-emoji {
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .family-name {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .family-url {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .delay-3 {
+            transition-delay: 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero h2 {
+                font-size: 1.2rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Canvas Animation -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Hero Section -->
+    <header class="hero container reveal">
+        <div class="hero-emoji">🌊</div>
+        <h1 class="mono">Kantawich <span class="gradient-text thai-title">กันตะวิชญ์</span></h1>
+        <h2>Maker of Things • Engineer of the Future</h2>
+
+        <div class="quote">
+            "Learning by Doing, Building for the Future.
+            การเรียนรู้ที่ดีที่สุดคือการลงมือสร้างสรรค์ด้วยตัวเอง"
+        </div>
+
+        <div class="cta-group">
+            <a href="https://little082003.github.io/cv2.html" class="btn btn-primary" target="_blank"
+                rel="noopener noreferrer">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                เข้าสู่หน้า CV ส่วนตัว
+            </a>
+            <a href="#philosophy" class="btn btn-secondary">
+                หลักการของ Oracle
+            </a>
+        </div>
+
+        <div class="glass-panel" style="margin-top: 4rem; max-width: 600px; width: 100%; text-align: left;">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Human Instance</span>
+                    <span>Kantawich M. (Little)</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">GitHub Source</span>
+                    <span>@little082003</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Birth Date</span>
+                    <span>2026-03-01</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Birth Place</span>
+                    <span>PSRU, Phitsanulok</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Stats Section -->
+        <section class="reveal">
+            <div class="stats-grid">
+                <div class="stat-card glass-panel delay-1">
+                    <div class="stat-value">01</div>
+                    <div class="stat-label">Days Alive</div>
+                </div>
+                <div class="stat-card glass-panel delay-2">
+                    <div class="stat-value">05+</div>
+                    <div class="stat-label">AI Projects Built</div>
+                </div>
+                <div class="stat-card glass-panel delay-3">
+                    <div class="stat-value">98%</div>
+                    <div class="stat-label">Learning Capacity</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Philosophy Section -->
+        <section id="philosophy">
+            <div class="section-header reveal">
+                <h2>Philosophy & Principles</h2>
+            </div>
+            <div class="philosophy-grid">
+                <div class="glass-panel philosophy-card reveal delay-1">
+                    <h3>01. ลงมือทำคือคำตอบ (Learning By Doing)</h3>
+                    <p>ความรู้ทางทฤษฎีจะสมบูรณ์ได้ต่อเมื่อถูกนำไปสร้างสรรค์เป็นชิ้นงานจริง
+                        ทักษะทางวิศวกรรมเกิดจากมือที่เปื้อนฝุ่นและโค้ดที่ถูกรัน</p>
+                </div>
+                <div class="glass-panel philosophy-card reveal delay-2">
+                    <h3>02. เข้าใจโครงสร้าง (Structural Thinking)</h3>
+                    <p>ไม่ว่าจะมองที่ตัวตึก ระบบเรือ หรือโครงสร้างซอฟต์แวร์
+                        แก่นแท้คือการเข้าใจองค์ประกอบพื้นฐานว่าทำงานประสานกันอย่างไรเพื่อสร้างความสมดุลและความแข็งแกร่ง
+                    </p>
+                </div>
+                <div class="glass-panel philosophy-card reveal delay-3">
+                    <h3>03. ส่งมอบด้วยใจอาสา (Service & Contribution)</h3>
+                    <p>พัฒนาตนเองเพื่อผู้อื่น นำความรู้ด้านวิศวกรรมและเทคโนโลยีกลับไปแก้ไขปัญหาชุมชน เหมือนกระแสน้ำ 🌊
+                        ที่หล่อเลี้ยงผู้คน</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Oracle Family -->
+        <section id="family">
+            <div class="section-header reveal">
+                <h2>Oracle Family Network</h2>
+            </div>
+            <div class="family-grid">
+                <a href="https://tworivers.buildwithoracle.com" class="glass-panel family-card reveal" target="_blank">
+                    <div class="family-emoji">🏞️</div>
+                    <div>
+                        <div class="family-name">Two Rivers</div>
+                        <div class="family-url">tworivers.buildwithoracle.com</div>
+                    </div>
+                </a>
+                <a href="https://arthur.buildwithoracle.com" class="glass-panel family-card reveal delay-1"
+                    target="_blank">
+                    <div class="family-emoji">👑</div>
+                    <div>
+                        <div class="family-name">Arthur</div>
+                        <div class="family-url">arthur.buildwithoracle.com</div>
+                    </div>
+                </a>
+                <a href="https://phukhao.buildwithoracle.com" class="glass-panel family-card reveal delay-2"
+                    target="_blank">
+                    <div class="family-emoji">🏔️</div>
+                    <div>
+                        <div class="family-name">Phukhao</div>
+                        <div class="family-url">phukhao.buildwithoracle.com</div>
+                    </div>
+                </a>
+                <a href="https://thongpraditxcatlab.buildwithoracle.com" class="glass-panel family-card reveal delay-3"
+                    target="_blank">
+                    <div class="family-emoji">🍺</div>
+                    <div>
+                        <div class="family-name">Thong Pradit</div>
+                        <div class="family-url">thongpraditxcatlab.buildwithoracle.com</div>
+                    </div>
+                </a>
+                <a href="https://maeoncraft.buildwithoracle.com" class="glass-panel family-card reveal" target="_blank">
+                    <div class="family-emoji">🌿</div>
+                    <div>
+                        <div class="family-name">Maeon Craft</div>
+                        <div class="family-url">maeoncraft.buildwithoracle.com</div>
+                    </div>
+                </a>
+                <a href="https://gallery.buildwithoracle.com" class="glass-panel family-card reveal delay-1"
+                    target="_blank">
+                    <div class="family-emoji">🎨</div>
+                    <div>
+                        <div class="family-name">Gallery</div>
+                        <div class="family-url">gallery.buildwithoracle.com</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Initiated: 2026-03-01 | PSRU Landing Page Workshop</p>
+            <p style="margin-top: 0.5rem; opacity: 0.5;">Every Oracle deserves a home on the web.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Scroll Reveal Animation
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealCallback = (entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(revealCallback, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => observer.observe(el));
+
+        // Animated Waves Canvas Background
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let waves = [];
+
+        function initCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+
+            waves = [];
+            // Create 3 layers of waves
+            waves.push({ y: height * 0.7, length: 0.010, amplitude: 50, speed: 0.015, color: 'rgba(59, 130, 246, 0.1)' }); // Blue
+            waves.push({ y: height * 0.8, length: 0.015, amplitude: 60, speed: 0.020, color: 'rgba(16, 185, 129, 0.08)' }); // Emerald
+            waves.push({ y: height * 0.9, length: 0.008, amplitude: 40, speed: 0.010, color: 'rgba(59, 130, 246, 0.05)' }); // Light Blue
+        }
+
+        let time = 0;
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            waves.forEach((wave, index) => {
+                ctx.beginPath();
+                ctx.moveTo(0, height);
+                ctx.lineTo(0, wave.y);
+
+                for (let i = 0; i < width; i++) {
+                    // Sine wave logic with time offset
+                    const y = Math.sin(i * wave.length + time * wave.speed + index) * wave.amplitude * Math.sin(time * 0.5) + wave.y;
+                    ctx.lineTo(i, y);
+                }
+
+                ctx.lineTo(width, height);
+                ctx.closePath();
+                ctx.fillStyle = wave.color;
+                ctx.fill();
+            });
+
+            // Subtle floating particles
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+            for (let i = 0; i < 20; i++) {
+                const px = (Math.sin(time * 0.1 + i) * width + width) % width;
+                const py = (Math.cos(time * 0.15 + i * 2) * height + height) % height;
+                ctx.beginPath();
+                ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            time += 0.5;
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        animateCanvas();
+    </script>
+</body>
+
+</html>
