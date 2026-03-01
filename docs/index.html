@@ -589,6 +589,27 @@
         </div>
     </footer>
 
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
+    </style>
+
     <!-- Scripts -->
     <script>
         // Scroll Reveal Animation
@@ -621,10 +642,10 @@
             height = canvas.height = window.innerHeight;
 
             waves = [];
-            // Create 3 layers of waves
-            waves.push({ y: height * 0.7, length: 0.010, amplitude: 50, speed: 0.015, color: 'rgba(59, 130, 246, 0.1)' }); // Blue
-            waves.push({ y: height * 0.8, length: 0.015, amplitude: 60, speed: 0.020, color: 'rgba(16, 185, 129, 0.08)' }); // Emerald
-            waves.push({ y: height * 0.9, length: 0.008, amplitude: 40, speed: 0.010, color: 'rgba(59, 130, 246, 0.05)' }); // Light Blue
+            // Refined wave layers: Slower speed, organic superposition
+            waves.push({ y: height * 0.75, length: 0.005, amplitude: 35, speed: 0.008, color: 'rgba(59, 130, 246, 0.07)' }); // Blue
+            waves.push({ y: height * 0.82, length: 0.007, amplitude: 45, speed: 0.012, color: 'rgba(16, 185, 129, 0.06)' }); // Emerald
+            waves.push({ y: height * 0.88, length: 0.004, amplitude: 25, speed: 0.006, color: 'rgba(59, 130, 246, 0.04)' }); // Light Blue
         }
 
         let time = 0;
@@ -637,8 +658,9 @@
                 ctx.lineTo(0, wave.y);
 
                 for (let i = 0; i < width; i++) {
-                    // Sine wave logic with time offset
-                    const y = Math.sin(i * wave.length + time * wave.speed + index) * wave.amplitude * Math.sin(time * 0.5) + wave.y;
+                    const wave1 = Math.sin(i * wave.length + time * wave.speed + index);
+                    const wave2 = Math.sin(i * (wave.length * 0.5) - time * (wave.speed * 0.3));
+                    const y = (wave1 + wave2 * 0.5) * wave.amplitude + wave.y;
                     ctx.lineTo(i, y);
                 }
 
@@ -647,16 +669,6 @@
                 ctx.fillStyle = wave.color;
                 ctx.fill();
             });
-
-            // Subtle floating particles
-            ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
-            for (let i = 0; i < 20; i++) {
-                const px = (Math.sin(time * 0.1 + i) * width + width) % width;
-                const py = (Math.cos(time * 0.15 + i * 2) * height + height) % height;
-                ctx.beginPath();
-                ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
 
             time += 0.5;
             requestAnimationFrame(animateCanvas);
